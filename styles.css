@@ -280,14 +280,9 @@
 }
 
 @media (max-width: 575.98px) {
-    .tle-tabs {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        scrollbar-width: none;
-    }
-
     .tle-tab {
-        flex: 0 0 auto;
+        padding: .15rem .55rem;
+        font-size: .75rem;
     }
 
     .tle-status-hint {
