@@ -1,2 +1,4 @@
 * text=auto eol=lf
 *.woff2 binary
+/docs export-ignore
+/.github export-ignore
