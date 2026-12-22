@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<libraries>
+  <library>
+    <location>amd/src/mathlive.js</location>
+    <name>MathLive</name>
+    <description>Web component for visual math input.</description>
+    <version>0.111.4</version>
+    <license>MIT</license>
+    <licenseversion></licenseversion>
+    <repository>https://github.com/arnog/mathlive</repository>
+  </library>
+  <library>
+    <location>thirdparty/mathlive</location>
+    <name>MathLive fonts (KaTeX)</name>
+    <description>Math fonts used by MathLive, from KaTeX.</description>
+    <version>0.111.4</version>
+    <license>MIT</license>
+    <licenseversion></licenseversion>
+    <repository>https://github.com/arnog/mathlive</repository>
+  </library>
+</libraries>

@@ -1,0 +1,87 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template tiny_latexeditor/modal
+
+    The LaTeX formula editor dialogue. The palette is filled by tiny_latexeditor/ui.
+
+    Context variables required for this template:
+    * elementid - id of the editor, used to make ids unique
+    * latex - the LaTeX code of the formula being edited
+    * display - whether the formula is a display formula
+    * editing - whether an existing formula is edited
+    * filterinactive - whether to warn that no maths filter is active
+
+    Example context (json):
+    {
+        "elementid": "id_message",
+        "latex": "\\frac{a}{b}",
+        "display": false,
+        "editing": true,
+        "filterinactive": false
+    }
+}}
+{{< core/modal }}
+    {{$title}}{{#str}} dialogtitle, tiny_latexeditor {{/str}}{{/title}}
+    {{$body}}
+        <div class="tiny-latexeditor" data-region="latexeditor">
+            {{#filterinactive}}
+                <div class="alert alert-warning py-2 small">{{#str}} filterinactive, tiny_latexeditor {{/str}}</div>
+            {{/filterinactive}}
+            <div class="tiny-latexeditor-palette" role="group" aria-label="{{#str}} symbols, tiny_latexeditor {{/str}}">
+                <div class="tiny-latexeditor-search input-group input-group-sm">
+                    <span class="input-group-text" aria-hidden="true">{{#pix}} a/search, core {{/pix}}</span>
+                    <input type="search" class="form-control" data-region="search"
+                        id="{{elementid}}_tiny_latexeditor_search"
+                        aria-label="{{#str}} search, tiny_latexeditor {{/str}}"
+                        placeholder="{{#str}} searchplaceholder, tiny_latexeditor {{/str}}" autocomplete="off">
+                </div>
+                <div class="tiny-latexeditor-tabs" role="tablist" data-region="tabs"
+                    aria-label="{{#str}} categories, tiny_latexeditor {{/str}}"></div>
+                <div class="tiny-latexeditor-grid" data-region="grid" role="tabpanel" aria-live="polite"></div>
+            </div>
+            <label class="form-label fw-bold mt-3 mb-1" for="{{elementid}}_tiny_latexeditor_field">{{#str}} visualeditor, tiny_latexeditor {{/str}}</label>
+            <div class="tiny-latexeditor-field" data-region="fieldwrapper">
+                <div class="tiny-latexeditor-loading" data-region="loading">{{> core/loading }}</div>
+            </div>
+            <div class="alert alert-info py-2 small mt-2 d-none" data-region="loadfailed">{{#str}} loadfailed, tiny_latexeditor {{/str}}</div>
+            <p class="form-text text-muted small mb-2 mt-1" data-region="help">{{#str}} help, tiny_latexeditor {{/str}}</p>
+            <label class="form-label fw-bold mb-1" for="{{elementid}}_tiny_latexeditor_source">{{#str}} latexsource, tiny_latexeditor {{/str}}</label>
+            <textarea class="form-control font-monospace tiny-latexeditor-source" data-region="source" rows="2"
+                id="{{elementid}}_tiny_latexeditor_source" spellcheck="false" dir="ltr">{{latex}}</textarea>
+            <fieldset class="mt-3">
+                <legend class="fs-6 fw-bold mb-1">{{#str}} mode, tiny_latexeditor {{/str}}</legend>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="{{elementid}}_tiny_latexeditor_mode"
+                        id="{{elementid}}_tiny_latexeditor_inline" value="inline" data-region="mode" {{^display}}checked{{/display}}>
+                    <label class="form-check-label" for="{{elementid}}_tiny_latexeditor_inline">{{#str}} inline, tiny_latexeditor {{/str}}</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="{{elementid}}_tiny_latexeditor_mode"
+                        id="{{elementid}}_tiny_latexeditor_display" value="display" data-region="mode" {{#display}}checked{{/display}}>
+                    <label class="form-check-label" for="{{elementid}}_tiny_latexeditor_display">{{#str}} display, tiny_latexeditor {{/str}}</label>
+                </div>
+            </fieldset>
+        </div>
+    {{/body}}
+    {{$footer}}
+        <button type="button" class="btn btn-secondary" data-action="cancel">{{#str}} cancel, core {{/str}}</button>
+        <button type="button" class="btn btn-primary" data-action="insert">
+            {{#editing}}{{#str}} update, tiny_latexeditor {{/str}}{{/editing}}{{^editing}}{{#str}} insert, tiny_latexeditor {{/str}}{{/editing}}
+        </button>
+    {{/footer}}
+{{/ core/modal }}

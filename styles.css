@@ -1,0 +1,108 @@
+/* TinyMCE LaTeX editor dialogue. */
+.tiny-latexeditor-palette {
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: .5rem;
+    padding: .5rem;
+    background: var(--bs-tertiary-bg, #f8f9fa);
+}
+
+.tiny-latexeditor-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+    margin: .5rem 0;
+}
+
+.tiny-latexeditor-tab {
+    border: 1px solid transparent;
+    border-radius: 1rem;
+    background: transparent;
+    padding: .15rem .65rem;
+    font-size: .85rem;
+    color: var(--bs-body-color, #1d2125);
+}
+
+.tiny-latexeditor-tab:hover {
+    background: var(--bs-secondary-bg, #e9ecef);
+}
+
+.tiny-latexeditor-tab[aria-selected="true"] {
+    background: var(--bs-primary, #0f6cbf);
+    color: #fff;
+}
+
+.tiny-latexeditor-tabs.searching .tiny-latexeditor-tab {
+    opacity: .6;
+}
+
+.tiny-latexeditor-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem;
+    height: 11.5rem;
+    overflow-y: auto;
+    align-content: flex-start;
+    padding: 2px;
+}
+
+.tiny-latexeditor-symbol {
+    flex: 0 0 auto;
+    min-width: 3.25rem;
+    min-height: 2.75rem;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: .375rem;
+    background: var(--bs-body-bg, #fff);
+    color: var(--bs-body-color, #1d2125);
+    font-size: 1.05rem;
+    padding: .2rem;
+    transition: transform .08s ease, box-shadow .08s ease, border-color .08s ease;
+}
+
+.tiny-latexeditor-symbol:hover,
+.tiny-latexeditor-symbol:focus-visible {
+    border-color: var(--bs-primary, #0f6cbf);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .12);
+    transform: translateY(-1px);
+    outline: none;
+}
+
+.tiny-latexeditor-empty {
+    width: 100%;
+    margin: 1rem 0;
+    text-align: center;
+}
+
+.tiny-latexeditor-field math-field {
+    display: block;
+    width: 100%;
+    min-height: 4rem;
+    font-size: 1.6rem;
+    padding: .5rem .75rem;
+    --primary-color: var(--bs-primary, #0f6cbf);
+}
+
+.tiny-latexeditor-loading {
+    min-height: 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tiny-latexeditor-source {
+    font-size: .9rem;
+}
+
+/* Keep the MathLive virtual keyboard and menus above Moodle modals. */
+body {
+    --keyboard-zindex: 1100;
+}
+
+.ML__menu,
+.ML__keyboard {
+    z-index: 1100;
+}
