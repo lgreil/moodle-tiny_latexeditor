@@ -63,11 +63,14 @@ change as they type. By default it replaces the core equation editor (`tiny_equa
 
 ### From a ZIP file
 
-1. Download the ZIP with *Code → Download ZIP* on GitHub.
-2. Go to *Site administration → Plugins → Install plugins* and upload the ZIP. Under *Show
-   more*, set *Rename the root directory* to `latexeditor` (the GitHub ZIP's folder is called
-   `moodle-tiny_latexeditor-main`).
+1. Download `tiny_latexeditor_moodle50_….zip` from the
+   [latest release](https://github.com/lgreil/moodle-tiny_latexeditor/releases/latest).
+2. Go to *Site administration → Plugins → Install plugins* and upload the ZIP.
 3. Check the plugin validation report, then finish the installation.
+
+Use the release ZIP rather than GitHub's *Code → Download ZIP*: that one names its root folder
+`moodle-tiny_latexeditor-main`, so you would have to set *Show more → Rename the root directory* to
+`latexeditor` when uploading.
 
 ### Manually
 
