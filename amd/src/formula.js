@@ -20,7 +20,7 @@
  * \( ... \) inline, and \[ ... \] or $$ ... $$ for display.
  *
  * @module     tiny_latexeditor/formula
- * @copyright  2026 Leonard Willem Püschel
+ * @copyright  2026 Leon Greil
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 

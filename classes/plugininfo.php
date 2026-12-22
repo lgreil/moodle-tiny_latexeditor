@@ -32,7 +32,7 @@ use tiny_latexeditor\local\texsetup;
  * The button is shown to everyone with tiny/latexeditor:use (checked by the base class).
  *
  * @package    tiny_latexeditor
- * @copyright  2026 Leonard Willem Püschel
+ * @copyright  2026 Leon Greil
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class plugininfo extends plugin implements plugin_with_buttons, plugin_with_configuration, plugin_with_menuitems {

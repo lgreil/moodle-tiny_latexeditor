@@ -17,7 +17,7 @@
  * Options passed from PHP (classes/plugininfo.php) to the TinyMCE LaTeX editor.
  *
  * @module     tiny_latexeditor/options
- * @copyright  2026 Leonard Willem Püschel
+ * @copyright  2026 Leon Greil
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 

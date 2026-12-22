@@ -20,7 +20,7 @@ namespace tiny_latexeditor\local;
  * Tests for reading the site's own palette symbols.
  *
  * @package    tiny_latexeditor
- * @copyright  2026 Leonard Willem Püschel
+ * @copyright  2026 Leon Greil
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(customsymbols::class)]

@@ -17,7 +17,7 @@
  * Toolbar button and menu item of the TinyMCE LaTeX editor.
  *
  * @module     tiny_latexeditor/commands
- * @copyright  2026 Leonard Willem Püschel
+ * @copyright  2026 Leon Greil
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 

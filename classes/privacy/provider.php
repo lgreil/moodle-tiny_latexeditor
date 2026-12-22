@@ -22,7 +22,7 @@ namespace tiny_latexeditor\privacy;
  * Recently used symbols are kept only in the browser's local storage, never on the server.
  *
  * @package    tiny_latexeditor
- * @copyright  2026 Leonard Willem Püschel
+ * @copyright  2026 Leon Greil
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class provider implements \core_privacy\local\metadata\null_provider {

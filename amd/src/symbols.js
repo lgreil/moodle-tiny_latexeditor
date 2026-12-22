@@ -21,7 +21,7 @@
  * atom before the cursor. Keywords are English and German, for the search.
  *
  * @module     tiny_latexeditor/symbols
- * @copyright  2026 Leonard Willem Püschel
+ * @copyright  2026 Leon Greil
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
