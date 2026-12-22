@@ -205,8 +205,58 @@ const misc = [
     ['\\,', 'thin space', 'leerzeichen abstand'], ['\\quad', 'wide space', 'leerzeichen abstand'],
 ];
 
+const cancel = [
+    ['\\cancel{#0}', 'cancel (strike out)', 'kürzen durchstreichen streichen'],
+    ['\\bcancel{#0}', 'cancel backwards', 'kürzen durchstreichen'],
+    ['\\xcancel{#0}', 'cross out', 'kürzen durchkreuzen'],
+];
+
+// MathLive cannot put boxes inside \ce, so these are examples to edit in the LaTeX code.
+const chemistry = [
+    ['\\ce{NaCl}', 'chemical formula', 'chemie formel mhchem ce summenformel salz'],
+    ['\\ce{H2O}', 'water', 'wasser'],
+    ['\\ce{CO2}', 'carbon dioxide', 'kohlendioxid kohlenstoffdioxid'],
+    ['\\ce{SO4^2-}', 'ion with charge', 'ion ladung sulfat'],
+    ['\\ce{^{14}_{6}C}', 'isotope', 'isotop nuklid'],
+    ['\\ce{A + B -> C}', 'reaction', 'reaktion pfeil reaktionsgleichung'],
+    ['\\ce{A <=> B}', 'equilibrium', 'gleichgewicht reaktion'],
+    ['\\ce{A ->[\\Delta] B}', 'reaction with condition', 'reaktion bedingung katalysator wärme'],
+    ['\\ce{2H2 + O2 -> 2H2O}', 'example reaction', 'knallgas beispiel reaktion'],
+    ['\\ce{A v}', 'precipitate', 'niederschlag fällung'],
+    ['\\ce{A ^}', 'gas evolution', 'gas entweicht'],
+    ['\\pu{25 kJ/mol}', 'physical unit', 'einheit pu'],
+];
+
+// Commands that need amsmath or amssymb (always there with MathJax, optional for the TeX filter).
+const AMS_COMMANDS = [
+    'mathbb', 'mathfrak', 'nexists', 'varnothing', 'subsetneq', 'square', 'checkmark', 'therefore', 'because',
+    'iint', 'iiint', 'binom', 'dfrac', 'text', 'operatorname', 'boldsymbol', 'implies', 'iff', 'xrightarrow',
+    'lneq', 'gneq', 'leqq', 'geqq',
+];
+const AMS = new RegExp(`\\\\(${AMS_COMMANDS.join('|')})\\b|\\{([pbv]matrix|cases)\\}`);
+
 /**
- * The palette categories, in display order. "recent" is filled at run time.
+ * Get the package groups an insert text needs.
+ *
+ * @param {string} insert
+ * @returns {string[]} Any of ams, mhchem, cancel
+ */
+export const requiredPackages = (insert) => {
+    const packages = [];
+    if (AMS.test(insert)) {
+        packages.push('ams');
+    }
+    if (/\\(ce|pu)\{/.test(insert)) {
+        packages.push('mhchem');
+    }
+    if (/\\[bx]?cancel\{/.test(insert)) {
+        packages.push('cancel');
+    }
+    return packages;
+};
+
+/**
+ * All built-in palette categories, in display order. "recent" and "custom" are added at run time.
  *
  * @type {Array<{key: string, items: Array}>}
  */
@@ -219,10 +269,36 @@ export const categories = [
     {key: 'sets', items: sets},
     {key: 'calculus', items: calculus},
     {key: 'functions', items: functions},
-    {key: 'accents', items: accents},
+    {key: 'accents', items: [...accents, ...cancel]},
     {key: 'misc', items: misc},
+    {key: 'chemistry', items: chemistry},
     {key: 'formulas', items: formulas},
 ];
+
+/**
+ * Get the categories for an editor: the site's own symbols first, then the built-in ones,
+ * keeping only the symbols the maths filter can render and dropping empty categories.
+ *
+ * @param {string[]} packages The available package groups
+ * @param {Array} custom The site's own symbols
+ * @returns {{categories: Array<{key: string, items: Array}>, hidden: number}}
+ */
+export const getCategories = (packages, custom = []) => {
+    const available = (item) => requiredPackages(item[0]).every((p) => packages.includes(p));
+    let hidden = 0;
+    const result = [];
+    if (custom.length) {
+        result.push({key: 'custom', items: custom});
+    }
+    for (const category of categories) {
+        const items = category.items.filter(available);
+        hidden += category.items.length - items.length;
+        if (items.length) {
+            result.push({key: category.key, items});
+        }
+    }
+    return {categories: result, hidden};
+};
 
 /**
  * Turn an insert text into LaTeX that can be shown in a palette button.
@@ -266,20 +342,21 @@ export const scoreItem = (item, query) => {
 };
 
 /**
- * Search all categories.
+ * Search categories.
  *
  * @param {string} query
+ * @param {Array<{key: string, items: Array}>} [within=categories] The categories to search
  * @param {number} [limit=60]
  * @returns {Array} Matching items, best first
  */
-export const search = (query, limit = 60) => {
+export const search = (query, within = categories, limit = 60) => {
     const q = query.trim().toLowerCase();
     if (!q) {
         return [];
     }
     const seen = new Set();
     const results = [];
-    for (const category of categories) {
+    for (const category of within) {
         for (const item of category.items) {
             const score = scoreItem(item, q);
             if (score > 0 && !seen.has(item[0])) {

@@ -26,6 +26,9 @@ import {pluginName} from 'tiny_latexeditor/common';
 
 const fontsUrlName = getPluginOptionName(pluginName, 'fontsurl');
 const filterActiveName = getPluginOptionName(pluginName, 'filteractive');
+const rendererName = getPluginOptionName(pluginName, 'renderer');
+const packagesName = getPluginOptionName(pluginName, 'packages');
+const customSymbolsName = getPluginOptionName(pluginName, 'customsymbols');
 
 /**
  * Register the plugin options with the editor.
@@ -44,6 +47,21 @@ export const register = (editor) => {
         processor: 'boolean',
         "default": true,
     });
+
+    registerOption(rendererName, {
+        processor: 'string',
+        "default": 'none',
+    });
+
+    registerOption(packagesName, {
+        processor: 'array',
+        "default": ['ams', 'mhchem', 'cancel'],
+    });
+
+    registerOption(customSymbolsName, {
+        processor: 'array',
+        "default": [],
+    });
 };
 
 /**
@@ -61,3 +79,27 @@ export const getFontsUrl = (editor) => editor.options.get(fontsUrlName);
  * @returns {boolean}
  */
 export const isFilterActive = (editor) => editor.options.get(filterActiveName);
+
+/**
+ * The maths renderer in this context: mathjax, tex or none.
+ *
+ * @param {TinyMCE} editor
+ * @returns {string}
+ */
+export const getRenderer = (editor) => editor.options.get(rendererName);
+
+/**
+ * The LaTeX package groups the renderer supports (ams, mhchem, cancel).
+ *
+ * @param {TinyMCE} editor
+ * @returns {string[]}
+ */
+export const getPackages = (editor) => editor.options.get(packagesName);
+
+/**
+ * The site's own palette symbols, as [latex, name, keywords].
+ *
+ * @param {TinyMCE} editor
+ * @returns {Array}
+ */
+export const getCustomSymbols = (editor) => editor.options.get(customSymbolsName);

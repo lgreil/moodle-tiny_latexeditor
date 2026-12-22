@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'tiny_latexeditor';
-$plugin->version = 2026122201;
+$plugin->version = 2026122202;
 $plugin->requires = 2025041400; // Moodle 5.0.
 $plugin->supported = [500, 503];
-$plugin->release = '0.1.0';
+$plugin->release = '0.2.0';
 $plugin->maturity = MATURITY_ALPHA;

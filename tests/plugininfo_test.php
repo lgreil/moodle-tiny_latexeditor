@@ -79,6 +79,23 @@ final class plugininfo_test extends \advanced_testcase {
     }
 
     /**
+     * The renderer, its packages and the site's own symbols are passed to the editor.
+     */
+    public function test_palette_configuration(): void {
+        $this->resetAfterTest();
+        $context = \context_system::instance();
+        filter_set_global_state('mathjaxloader', TEXTFILTER_DISABLED);
+        filter_set_global_state('tex', TEXTFILTER_ON);
+        set_config('latexpreamble', "\\usepackage{amssymb}\n\\usepackage{mhchem}\n", 'filter_tex');
+        set_config('customsymbols', "\\hbar | h-bar | planck", 'tiny_latexeditor');
+
+        $config = plugininfo::get_plugin_configuration_for_context($context, [], []);
+        $this->assertSame('tex', $config['renderer']);
+        $this->assertSame(['ams', 'mhchem'], $config['packages']);
+        $this->assertSame([['\\hbar', 'h-bar', 'planck']], $config['customsymbols']);
+    }
+
+    /**
      * The button needs tiny/latexeditor:use.
      */
     public function test_is_enabled_needs_capability(): void {

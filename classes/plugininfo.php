@@ -23,6 +23,8 @@ use editor_tiny\plugin_with_buttons;
 use editor_tiny\plugin_with_configuration;
 use editor_tiny\plugin_with_menuitems;
 use moodle_url;
+use tiny_latexeditor\local\customsymbols;
+use tiny_latexeditor\local\texsetup;
 
 /**
  * Plugin information for the TinyMCE LaTeX editor.
@@ -74,7 +76,13 @@ class plugininfo extends plugin implements plugin_with_buttons, plugin_with_conf
         // The setting is on by default; false means it has never been saved.
         $replace = get_config('tiny_latexeditor', 'replaceequation');
 
+        // The palette offers only what the maths filter in this context can render.
+        $setup = texsetup::detect($context);
+
         return [
+            'renderer' => $setup['renderer'],
+            'packages' => $setup['packages'],
+            'customsymbols' => customsymbols::get(),
             'replaceequation' => $replace === false || (bool) $replace,
             'fontsurl' => (new moodle_url('/lib/editor/tiny/plugins/latexeditor/thirdparty/mathlive/fonts'))->out(false),
             'filteractive' => $filteractive,

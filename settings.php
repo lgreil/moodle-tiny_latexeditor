@@ -33,4 +33,14 @@ if ($ADMIN->fulltree) {
         new lang_string('replaceequation_desc', 'tiny_latexeditor'),
         1
     ));
+
+    $settings->add(new admin_setting_configtextarea(
+        'tiny_latexeditor/customsymbols',
+        new lang_string('customsymbols', 'tiny_latexeditor'),
+        new lang_string('customsymbols_desc', 'tiny_latexeditor'),
+        '',
+        PARAM_RAW,
+        60,
+        8
+    ));
 }

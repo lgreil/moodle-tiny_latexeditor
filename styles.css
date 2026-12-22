@@ -274,6 +274,12 @@
     color: var(--bs-body-color, #1d2125);
 }
 
+.tle-note {
+    margin: .25rem 0 0;
+    font-size: .75rem;
+    color: var(--tle-muted);
+}
+
 .tle-status-hint {
     margin-left: auto;
     white-space: nowrap;

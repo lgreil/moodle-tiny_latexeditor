@@ -23,13 +23,13 @@
  */
 
 import LatexEditorModal from 'tiny_latexeditor/modal';
-import {getStrings} from 'core/str';
+import {getString, getStrings} from 'core/str';
 import {exception as displayException} from 'core/notification';
 import ModalEvents from 'core/modal_events';
 import {component} from 'tiny_latexeditor/common';
-import {getFontsUrl, isFilterActive} from 'tiny_latexeditor/options';
+import {getCustomSymbols, getFontsUrl, getPackages, getRenderer, isFilterActive} from 'tiny_latexeditor/options';
 import {getFormulaAtCursor, writeFormula} from 'tiny_latexeditor/formula';
-import {categories, search, toPreview} from 'tiny_latexeditor/symbols';
+import {getCategories, search, toPreview} from 'tiny_latexeditor/symbols';
 
 const RECENT_KEY = 'tiny_latexeditor_recent';
 const RECENT_MAX = 24;
@@ -61,10 +61,11 @@ const loadMathLive = (fontsUrl) => {
 /**
  * Find a palette item by its insert text.
  *
+ * @param {Array} categories The categories to look in
  * @param {string} insert
  * @returns {Array|undefined}
  */
-const findItem = (insert) => {
+const findItem = (categories, insert) => {
     for (const category of categories) {
         const item = category.items.find((candidate) => candidate[0] === insert);
         if (item) {
@@ -75,14 +76,15 @@ const findItem = (insert) => {
 };
 
 /**
- * Get the recently used items, newest first.
+ * Get the recently used items that are available here, newest first.
  *
+ * @param {Array} categories The categories available in this editor
  * @returns {Array}
  */
-const getRecent = () => {
+const getRecent = (categories) => {
     try {
         const stored = JSON.parse(window.localStorage.getItem(RECENT_KEY) || '[]');
-        return stored.map(findItem).filter(Boolean);
+        return stored.map((insert) => findItem(categories, insert)).filter(Boolean);
     } catch (e) {
         return [];
     }
@@ -144,6 +146,8 @@ export const openEditor = async(editor) => {
  */
 const displayDialogue = async(editor) => {
     const target = getFormulaAtCursor(editor);
+    const renderer = getRenderer(editor);
+    const {categories, hidden} = getCategories(getPackages(editor), getCustomSymbols(editor));
     const [modal, tabLabels, texts] = await Promise.all([
         LatexEditorModal.create({
             templateContext: {
@@ -155,9 +159,16 @@ const displayDialogue = async(editor) => {
             },
         }),
         getStrings(['recent', ...categories.map((c) => c.key)].map((key) => ({key: `cat_${key}`, component}))),
-        getStrings(['noresults', 'recentempty', 'placeholder'].map((key) => ({key, component}))),
+        getStrings([
+            {key: 'noresults', component},
+            {key: 'recentempty', component},
+            {key: 'placeholder', component},
+            {key: `renderer_${renderer === 'tex' ? 'tex' : 'mathjax'}`, component},
+        ]),
     ]);
-    const [noResults, recentEmpty, placeholder] = texts;
+    const [noResults, recentEmpty, placeholder, rendererName] = texts;
+    // Say why symbols are missing when the maths filter cannot render all of them.
+    const packagesNote = hidden && renderer !== 'none' ? await getString('packagesnote', component, rendererName) : '';
 
     const root = modal.getRoot()[0];
     const region = (name) => root.querySelector(`[data-region="${name}"]`);
@@ -166,13 +177,17 @@ const displayDialogue = async(editor) => {
     const grid = region('grid');
     const source = region('source');
     const status = region('status');
+    if (packagesNote) {
+        region('note').textContent = packagesNote;
+        region('note').hidden = false;
+    }
     const editorBox = region('editor');
     const fieldWrapper = region('fieldwrapper');
     const insertButton = root.querySelector('[data-action="insert"]');
 
     let mathLive = null;
     let mathField = null;
-    let activeTab = getRecent().length ? 'recent' : categories[0].key;
+    let activeTab = getRecent(categories).length ? 'recent' : categories[0].key;
 
     /**
      * Grow the LaTeX code box with its content.
@@ -259,9 +274,9 @@ const displayDialogue = async(editor) => {
             tab.tabIndex = tab.dataset.key === activeTab ? 0 : -1;
         });
         if (query) {
-            showItems(search(query), noResults);
+            showItems(search(query, categories), noResults);
         } else if (activeTab === 'recent') {
-            showItems(getRecent(), recentEmpty);
+            showItems(getRecent(categories), recentEmpty);
         } else {
             showItems(categories.find((c) => c.key === activeTab).items, noResults);
         }
