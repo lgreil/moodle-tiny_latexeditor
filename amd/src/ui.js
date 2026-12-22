@@ -23,7 +23,7 @@
  */
 
 import LatexEditorModal from 'tiny_latexeditor/modal';
-import {getString, getStrings} from 'core/str';
+import {getStrings} from 'core/str';
 import {exception as displayException} from 'core/notification';
 import ModalEvents from 'core/modal_events';
 import {component} from 'tiny_latexeditor/common';
@@ -144,7 +144,7 @@ export const openEditor = async(editor) => {
  */
 const displayDialogue = async(editor) => {
     const target = getFormulaAtCursor(editor);
-    const [modal, tabLabels, noResults, recentEmpty] = await Promise.all([
+    const [modal, tabLabels, texts] = await Promise.all([
         LatexEditorModal.create({
             templateContext: {
                 elementid: editor.id,
@@ -155,9 +155,9 @@ const displayDialogue = async(editor) => {
             },
         }),
         getStrings(['recent', ...categories.map((c) => c.key)].map((key) => ({key: `cat_${key}`, component}))),
-        getString('noresults', component),
-        getString('recentempty', component),
+        getStrings(['noresults', 'recentempty', 'placeholder'].map((key) => ({key, component}))),
     ]);
+    const [noResults, recentEmpty, placeholder] = texts;
 
     const root = modal.getRoot()[0];
     const region = (name) => root.querySelector(`[data-region="${name}"]`);
@@ -165,11 +165,46 @@ const displayDialogue = async(editor) => {
     const tabs = region('tabs');
     const grid = region('grid');
     const source = region('source');
+    const status = region('status');
+    const editorBox = region('editor');
     const fieldWrapper = region('fieldwrapper');
+    const insertButton = root.querySelector('[data-action="insert"]');
 
     let mathLive = null;
     let mathField = null;
     let activeTab = getRecent().length ? 'recent' : categories[0].key;
+
+    /**
+     * Grow the LaTeX code box with its content.
+     */
+    const fitSource = () => {
+        source.style.height = 'auto';
+        source.style.height = `${source.scrollHeight}px`;
+    };
+
+    /**
+     * Keep the LaTeX code, its height and the Insert button in step with the formula.
+     */
+    const formulaChanged = () => {
+        fitSource();
+        // An empty formula can only be "inserted" when it replaces (removes) an existing one.
+        insertButton.disabled = !target && source.value.trim() === '';
+    };
+
+    /**
+     * Show a palette item's name and LaTeX command in the status line.
+     *
+     * @param {HTMLElement|null} symbol
+     */
+    const describe = (symbol) => {
+        if (!symbol) {
+            status.replaceChildren();
+            return;
+        }
+        const code = document.createElement('code');
+        code.textContent = symbol.dataset.insert.replace(/#[0?@]/g, '');
+        status.replaceChildren(symbol.getAttribute('aria-label'), code);
+    };
 
     /**
      * Typeset the LaTeX in the palette buttons once MathLive is there.
@@ -192,24 +227,24 @@ const displayDialogue = async(editor) => {
     const showItems = (items, emptyText) => {
         grid.replaceChildren(...items.map(([insert, name]) => {
             const button = document.createElement('button');
-            const preview = toPreview(insert);
             button.type = 'button';
-            button.className = 'tiny-latexeditor-symbol';
+            button.className = 'tle-symbol';
             button.dataset.insert = insert;
-            button.title = `${name}  ${preview}`;
             button.setAttribute('aria-label', name);
             const math = document.createElement('span');
             math.setAttribute('aria-hidden', 'true');
-            math.textContent = `\\(${preview}\\)`;
+            math.textContent = `\\(${toPreview(insert)}\\)`;
             button.append(math);
             return button;
         }));
         if (!items.length) {
             const empty = document.createElement('p');
-            empty.className = 'tiny-latexeditor-empty text-muted small';
+            empty.className = 'tle-empty';
             empty.textContent = emptyText;
             grid.append(empty);
         }
+        grid.scrollTop = 0;
+        describe(null);
         typesetGrid();
     };
 
@@ -218,11 +253,10 @@ const displayDialogue = async(editor) => {
      */
     const refresh = () => {
         const query = searchInput.value.trim();
-        tabs.classList.toggle('searching', query !== '');
         tabs.querySelectorAll('[role="tab"]').forEach((tab) => {
             const selected = !query && tab.dataset.key === activeTab;
             tab.setAttribute('aria-selected', selected ? 'true' : 'false');
-            tab.tabIndex = selected || (query && tab.dataset.key === activeTab) ? 0 : -1;
+            tab.tabIndex = tab.dataset.key === activeTab ? 0 : -1;
         });
         if (query) {
             showItems(search(query), noResults);
@@ -237,12 +271,13 @@ const displayDialogue = async(editor) => {
         const tab = document.createElement('button');
         tab.type = 'button';
         tab.setAttribute('role', 'tab');
-        tab.className = 'tiny-latexeditor-tab';
+        tab.className = 'tle-tab';
         tab.dataset.key = key;
         tab.textContent = tabLabels[index];
         return tab;
     }));
     refresh();
+    formulaChanged();
 
     /**
      * Insert a palette item into the formula.
@@ -256,6 +291,7 @@ const displayDialogue = async(editor) => {
         } else {
             insertIntoTextarea(source, insert);
         }
+        formulaChanged();
         addRecent(insert);
     };
 
@@ -263,14 +299,17 @@ const displayDialogue = async(editor) => {
      * Write the formula into the editor and close.
      */
     const save = () => {
+        if (insertButton.disabled) {
+            return;
+        }
         const display = root.querySelector('[data-region="mode"]:checked')?.value === 'display';
         writeFormula(editor, target, source.value, display);
         modal.destroy();
     };
 
     root.addEventListener('click', (e) => {
-        const tab = e.target.closest('.tiny-latexeditor-tab');
-        const symbol = e.target.closest('.tiny-latexeditor-symbol');
+        const tab = e.target.closest('.tle-tab');
+        const symbol = e.target.closest('.tle-symbol');
         const action = e.target.closest('[data-action]')?.dataset.action;
         if (tab) {
             activeTab = tab.dataset.key;
@@ -285,9 +324,27 @@ const displayDialogue = async(editor) => {
         }
     });
 
+    region('label').addEventListener('click', () => mathField?.focus());
+
+    root.addEventListener('change', (e) => {
+        if (e.target.matches('[data-region="mode"]')) {
+            editorBox.classList.toggle('is-display', e.target.value === 'display');
+            mathField?.focus();
+        }
+    });
+
+    grid.addEventListener('mouseover', (e) => describe(e.target.closest('.tle-symbol')));
+    grid.addEventListener('mouseleave', () => describe(grid.contains(document.activeElement) ? document.activeElement : null));
+    grid.addEventListener('focusin', (e) => describe(e.target.closest('.tle-symbol')));
+    grid.addEventListener('focusout', (e) => {
+        if (!grid.contains(e.relatedTarget)) {
+            describe(null);
+        }
+    });
+
     searchInput.addEventListener('input', refresh);
     searchInput.addEventListener('keydown', (e) => {
-        const first = grid.querySelector('.tiny-latexeditor-symbol');
+        const first = grid.querySelector('.tle-symbol');
         if (e.key === 'Enter') {
             e.preventDefault();
             if (first) {
@@ -320,9 +377,14 @@ const displayDialogue = async(editor) => {
     });
 
     grid.addEventListener('keydown', (e) => {
-        const buttons = [...grid.querySelectorAll('.tiny-latexeditor-symbol')];
+        const buttons = [...grid.querySelectorAll('.tle-symbol')];
         const index = buttons.indexOf(e.target);
         if (index < 0) {
+            return;
+        }
+        if (e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            // Typing on the palette searches it.
+            searchInput.focus();
             return;
         }
         const columns = buttons.filter((b) => b.offsetTop === buttons[0].offsetTop).length || 1;
@@ -346,9 +408,8 @@ const displayDialogue = async(editor) => {
     });
 
     source.addEventListener('input', () => {
-        if (mathField) {
-            mathField.setValue(source.value, {silenceNotifications: true});
-        }
+        mathField?.setValue(source.value, {silenceNotifications: true});
+        formulaChanged();
     });
 
     modal.getRoot().on(`${ModalEvents.hidden} ${ModalEvents.destroyed}`, () => window.mathVirtualKeyboard?.hide());
@@ -358,18 +419,20 @@ const displayDialogue = async(editor) => {
     } catch (error) {
         region('loading').remove();
         region('loadfailed').classList.remove('d-none');
-        region('help').classList.add('d-none');
         source.focus();
         return;
     }
 
     mathField = new mathLive.MathfieldElement();
     mathField.id = `${editor.id}_tiny_latexeditor_field`;
-    mathField.className = 'form-control';
+    mathField.className = 'tle-mathfield';
+    mathField.setAttribute('aria-labelledby', region('label').id);
     mathField.mathVirtualKeyboardPolicy = 'manual';
     mathField.smartFence = true;
+    mathField.placeholder = `\\text{${placeholder.replace(/[\\{}$&#^_%~]/g, '')}}`;
     mathField.addEventListener('input', () => {
         source.value = mathField.value;
+        formulaChanged();
     });
     mathField.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
@@ -381,4 +444,5 @@ const displayDialogue = async(editor) => {
     mathField.setValue(source.value, {silenceNotifications: true});
     typesetGrid();
     mathField.focus();
+    mathField.executeCommand('moveToMathfieldEnd');
 };

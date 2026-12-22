@@ -230,7 +230,10 @@ export const categories = [
  * @param {string} insert
  * @returns {string}
  */
-export const toPreview = (insert) => insert.replace(/#[0?@]/g, '\\square');
+export const toPreview = (insert) => insert
+    // A box cannot be typeset in text mode, so show sample text there.
+    .replace(/\\text\{#0\}/g, '\\text{abc}')
+    .replace(/#[0?@]/g, '{\\color{#9aa2ab}\\square}');
 
 /**
  * Score how well an item matches a search query (0 means no match).

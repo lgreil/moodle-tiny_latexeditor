@@ -1,100 +1,311 @@
-/* TinyMCE LaTeX editor dialogue. */
-.tiny-latexeditor-palette {
-    border: 1px solid var(--bs-border-color, #dee2e6);
-    border-radius: .5rem;
-    padding: .5rem;
-    background: var(--bs-tertiary-bg, #f8f9fa);
+/* TinyMCE LaTeX editor dialogue. Colours come from the theme's Bootstrap variables. */
+.tiny-latexeditor {
+    --tle-border: var(--bs-border-color, #dee2e6);
+    --tle-muted: var(--bs-secondary-color, #6a737b);
+    --tle-subtle: var(--bs-tertiary-bg, #f8f9fa);
+    --tle-primary: var(--bs-primary, #0f6cbf);
+    --tle-primary-rgb: var(--bs-primary-rgb, 15, 108, 191);
+    --tle-radius: var(--bs-border-radius, .5rem);
 }
 
-.tiny-latexeditor-tabs {
+/* Formula heading with the inline / display switch. */
+.tle-head {
     display: flex;
-    flex-wrap: wrap;
-    gap: .25rem;
-    margin: .5rem 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: .5rem;
 }
 
-.tiny-latexeditor-tab {
-    border: 1px solid transparent;
-    border-radius: 1rem;
-    background: transparent;
-    padding: .15rem .65rem;
-    font-size: .85rem;
+.tle-label {
+    margin: 0;
+    font-weight: 600;
+}
+
+.tle-mode {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 999px;
+    background: var(--tle-subtle);
+    border: 1px solid var(--tle-border);
+}
+
+.tle-mode-option {
+    margin: 0;
+    padding: .15rem .8rem;
+    border-radius: 999px;
+    font-size: .8125rem;
+    color: var(--tle-muted);
+    cursor: pointer;
+    transition: background-color .15s ease-out, color .15s ease-out, box-shadow .15s ease-out;
+}
+
+.tle-mode-option:hover {
     color: var(--bs-body-color, #1d2125);
 }
 
-.tiny-latexeditor-tab:hover {
-    background: var(--bs-secondary-bg, #e9ecef);
+.btn-check:checked + .tle-mode-option {
+    background: var(--bs-body-bg, #fff);
+    color: var(--bs-body-color, #1d2125);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
 }
 
-.tiny-latexeditor-tab[aria-selected="true"] {
-    background: var(--bs-primary, #0f6cbf);
-    color: #fff;
+.btn-check:focus-visible + .tle-mode-option {
+    outline: 2px solid var(--tle-primary);
+    outline-offset: 1px;
 }
 
-.tiny-latexeditor-tabs.searching .tiny-latexeditor-tab {
-    opacity: .6;
+/* The formula and its LaTeX code form one control. */
+.tle-editor {
+    border: 1px solid var(--tle-border);
+    border-radius: var(--tle-radius);
+    background: var(--bs-body-bg, #fff);
+    transition: border-color .15s ease-out, box-shadow .15s ease-out;
 }
 
-.tiny-latexeditor-grid {
+.tle-editor:focus-within {
+    border-color: rgba(var(--tle-primary-rgb), .6);
+    box-shadow: 0 0 0 .2rem rgba(var(--tle-primary-rgb), .15);
+}
+
+.tle-field {
+    min-height: 5.5rem;
+    display: flex;
+    align-items: center;
+}
+
+.tle-mathfield {
+    display: block;
+    width: 100%;
+    min-height: 5.5rem;
+    padding: 1rem 1.25rem;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-size: 1.75rem;
+    --primary-color: var(--tle-primary);
+    --caret-color: var(--tle-primary);
+    --selection-background-color: rgba(var(--tle-primary-rgb), .18);
+    --placeholder-color: var(--tle-muted);
+    --placeholder-opacity: .55;
+}
+
+.tle-editor.is-display .tle-mathfield::part(content) {
+    justify-content: center;
+}
+
+.tle-loading {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.tle-code {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    padding: .5rem 1.25rem;
+    border-top: 1px solid var(--tle-border);
+    background: var(--tle-subtle);
+    border-radius: 0 0 var(--tle-radius) var(--tle-radius);
+}
+
+.tle-code-label {
+    margin: 0;
+    padding-top: .15rem;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    color: var(--tle-muted);
+}
+
+.tle-source {
+    flex: 1;
+    min-height: 1.5rem;
+    padding: .1rem 0;
+    border: 0;
+    outline: none;
+    resize: none;
+    overflow: hidden;
+    background: transparent;
+    font-family: var(--bs-font-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+    font-size: .875rem;
+    line-height: 1.4;
+    color: var(--bs-body-color, #1d2125);
+}
+
+/* Symbol search and palette. */
+.tle-palette {
+    margin-top: 1.25rem;
+}
+
+.tle-search {
+    position: relative;
+}
+
+.tle-search-icon {
+    position: absolute;
+    top: 50%;
+    left: .65rem;
+    transform: translateY(-50%);
+    color: var(--tle-muted);
+    pointer-events: none;
+    line-height: 1;
+}
+
+.tle-search-icon .icon {
+    margin: 0;
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+}
+
+.tle-search input {
+    padding-left: 2rem;
+    border-radius: 999px;
+}
+
+.tle-tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: .3rem;
-    height: 11.5rem;
-    overflow-y: auto;
-    align-content: flex-start;
-    padding: 2px;
+    gap: .2rem;
+    margin: .6rem 0 .5rem;
 }
 
-.tiny-latexeditor-symbol {
+.tle-tab {
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    padding: .2rem .7rem;
+    font-size: .8125rem;
+    color: var(--tle-muted);
+    transition: background-color .15s ease-out, color .15s ease-out;
+}
+
+.tle-tab:hover {
+    background: var(--tle-subtle);
+    color: var(--bs-body-color, #1d2125);
+}
+
+.tle-tab[aria-selected="true"] {
+    background: rgba(var(--tle-primary-rgb), .1);
+    color: var(--tle-primary);
+    font-weight: 600;
+}
+
+.tle-tab:focus-visible,
+.tle-symbol:focus-visible {
+    outline: 2px solid var(--tle-primary);
+    outline-offset: 1px;
+}
+
+.tle-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: .35rem;
+    height: 12.5rem;
+    overflow-y: auto;
+    padding: .5rem;
+    border: 1px solid var(--tle-border);
+    border-radius: var(--tle-radius);
+    background: var(--tle-subtle);
+    scrollbar-width: thin;
+}
+
+.tle-symbol {
     flex: 0 0 auto;
-    min-width: 3.25rem;
+    min-width: 2.75rem;
     min-height: 2.75rem;
     max-width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    border: 1px solid var(--bs-border-color, #dee2e6);
-    border-radius: .375rem;
+    padding: .25rem .5rem;
+    border: 1px solid transparent;
+    border-radius: calc(var(--tle-radius) - .125rem);
     background: var(--bs-body-bg, #fff);
     color: var(--bs-body-color, #1d2125);
     font-size: 1.05rem;
-    padding: .2rem;
-    transition: transform .08s ease, box-shadow .08s ease, border-color .08s ease;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, .06);
+    transition: border-color .12s ease-out, background-color .12s ease-out, transform .12s ease-out;
 }
 
-.tiny-latexeditor-symbol:hover,
-.tiny-latexeditor-symbol:focus-visible {
-    border-color: var(--bs-primary, #0f6cbf);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, .12);
-    transform: translateY(-1px);
-    outline: none;
+.tle-symbol:hover {
+    border-color: rgba(var(--tle-primary-rgb), .45);
+    background: rgba(var(--tle-primary-rgb), .04);
 }
 
-.tiny-latexeditor-empty {
+.tle-symbol:active {
+    transform: scale(.95);
+}
+
+.tle-empty {
     width: 100%;
-    margin: 1rem 0;
+    margin: auto 0;
+    padding: 2.5rem 1rem;
     text-align: center;
+    color: var(--tle-muted);
+    font-size: .875rem;
 }
 
-.tiny-latexeditor-field math-field {
-    display: block;
-    width: 100%;
-    min-height: 4rem;
-    font-size: 1.6rem;
-    padding: .5rem .75rem;
-    --primary-color: var(--bs-primary, #0f6cbf);
-}
-
-.tiny-latexeditor-loading {
-    min-height: 4rem;
+.tle-status {
     display: flex;
-    align-items: center;
-    justify-content: center;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    min-height: 1.5rem;
+    margin-top: .4rem;
+    font-size: .8125rem;
+    color: var(--tle-muted);
 }
 
-.tiny-latexeditor-source {
-    font-size: .9rem;
+.tle-status-symbol {
+    display: inline-block;
+}
+
+.tle-status-symbol::first-letter {
+    text-transform: uppercase;
+}
+
+.tle-status-symbol code {
+    margin-left: .4rem;
+    color: var(--bs-body-color, #1d2125);
+}
+
+.tle-status-hint {
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+    .tle-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .tle-tab {
+        flex: 0 0 auto;
+    }
+
+    .tle-status-hint {
+        display: none;
+    }
+
+    .tle-mathfield {
+        font-size: 1.4rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tle-mode-option,
+    .tle-editor,
+    .tle-tab,
+    .tle-symbol {
+        transition: none;
+    }
 }
 
 /* Keep the MathLive virtual keyboard and menus above Moodle modals. */

@@ -40,47 +40,50 @@
     {{$body}}
         <div class="tiny-latexeditor" data-region="latexeditor">
             {{#filterinactive}}
-                <div class="alert alert-warning py-2 small">{{#str}} filterinactive, tiny_latexeditor {{/str}}</div>
+                <div class="alert alert-warning py-2 small mb-3">{{#str}} filterinactive, tiny_latexeditor {{/str}}</div>
             {{/filterinactive}}
-            <div class="tiny-latexeditor-palette" role="group" aria-label="{{#str}} symbols, tiny_latexeditor {{/str}}">
-                <div class="tiny-latexeditor-search input-group input-group-sm">
-                    <span class="input-group-text" aria-hidden="true">{{#pix}} a/search, core {{/pix}}</span>
-                    <input type="search" class="form-control" data-region="search"
-                        id="{{elementid}}_tiny_latexeditor_search"
-                        aria-label="{{#str}} search, tiny_latexeditor {{/str}}"
-                        placeholder="{{#str}} searchplaceholder, tiny_latexeditor {{/str}}" autocomplete="off">
-                </div>
-                <div class="tiny-latexeditor-tabs" role="tablist" data-region="tabs"
-                    aria-label="{{#str}} categories, tiny_latexeditor {{/str}}"></div>
-                <div class="tiny-latexeditor-grid" data-region="grid" role="tabpanel" aria-live="polite"></div>
-            </div>
-            <label class="form-label fw-bold mt-3 mb-1" for="{{elementid}}_tiny_latexeditor_field">{{#str}} visualeditor, tiny_latexeditor {{/str}}</label>
-            <div class="tiny-latexeditor-field" data-region="fieldwrapper">
-                <div class="tiny-latexeditor-loading" data-region="loading">{{> core/loading }}</div>
-            </div>
-            <div class="alert alert-info py-2 small mt-2 d-none" data-region="loadfailed">{{#str}} loadfailed, tiny_latexeditor {{/str}}</div>
-            <p class="form-text text-muted small mb-2 mt-1" data-region="help">{{#str}} help, tiny_latexeditor {{/str}}</p>
-            <label class="form-label fw-bold mb-1" for="{{elementid}}_tiny_latexeditor_source">{{#str}} latexsource, tiny_latexeditor {{/str}}</label>
-            <textarea class="form-control font-monospace tiny-latexeditor-source" data-region="source" rows="2"
-                id="{{elementid}}_tiny_latexeditor_source" spellcheck="false" dir="ltr">{{latex}}</textarea>
-            <fieldset class="mt-3">
-                <legend class="fs-6 fw-bold mb-1">{{#str}} mode, tiny_latexeditor {{/str}}</legend>
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="radio" name="{{elementid}}_tiny_latexeditor_mode"
+            <div class="tle-head">
+                <span class="tle-label" id="{{elementid}}_tiny_latexeditor_label" data-region="label">{{#str}} visualeditor, tiny_latexeditor {{/str}}</span>
+                <div class="tle-mode" role="radiogroup" aria-label="{{#str}} mode, tiny_latexeditor {{/str}}">
+                    <input type="radio" class="btn-check" name="{{elementid}}_tiny_latexeditor_mode"
                         id="{{elementid}}_tiny_latexeditor_inline" value="inline" data-region="mode" {{^display}}checked{{/display}}>
-                    <label class="form-check-label" for="{{elementid}}_tiny_latexeditor_inline">{{#str}} inline, tiny_latexeditor {{/str}}</label>
-                </div>
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="radio" name="{{elementid}}_tiny_latexeditor_mode"
+                    <label class="tle-mode-option" for="{{elementid}}_tiny_latexeditor_inline">{{#str}} inline, tiny_latexeditor {{/str}}</label>
+                    <input type="radio" class="btn-check" name="{{elementid}}_tiny_latexeditor_mode"
                         id="{{elementid}}_tiny_latexeditor_display" value="display" data-region="mode" {{#display}}checked{{/display}}>
-                    <label class="form-check-label" for="{{elementid}}_tiny_latexeditor_display">{{#str}} display, tiny_latexeditor {{/str}}</label>
+                    <label class="tle-mode-option" for="{{elementid}}_tiny_latexeditor_display">{{#str}} display, tiny_latexeditor {{/str}}</label>
                 </div>
-            </fieldset>
+            </div>
+            <div class="tle-editor{{#display}} is-display{{/display}}" data-region="editor">
+                <div class="tle-field" data-region="fieldwrapper">
+                    <div class="tle-loading" data-region="loading">{{> core/loading }}</div>
+                </div>
+                <div class="tle-code">
+                    <label class="tle-code-label" for="{{elementid}}_tiny_latexeditor_source">{{#str}} latexsource, tiny_latexeditor {{/str}}</label>
+                    <textarea class="tle-source" data-region="source" rows="1" id="{{elementid}}_tiny_latexeditor_source"
+                        spellcheck="false" autocapitalize="off" autocomplete="off" dir="ltr">{{latex}}</textarea>
+                </div>
+            </div>
+            <div class="alert alert-info py-2 small mt-2 mb-0 d-none" data-region="loadfailed">{{#str}} loadfailed, tiny_latexeditor {{/str}}</div>
+
+            <div class="tle-palette" role="group" aria-label="{{#str}} symbols, tiny_latexeditor {{/str}}">
+                <div class="tle-search">
+                    <span class="tle-search-icon" aria-hidden="true">{{#pix}} a/search, core {{/pix}}</span>
+                    <input type="search" class="form-control form-control-sm" data-region="search"
+                        aria-label="{{#str}} search, tiny_latexeditor {{/str}}"
+                        placeholder="{{#str}} searchplaceholder, tiny_latexeditor {{/str}}" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="tle-tabs" role="tablist" data-region="tabs" aria-label="{{#str}} categories, tiny_latexeditor {{/str}}"></div>
+                <div class="tle-grid" data-region="grid" role="tabpanel"></div>
+                <div class="tle-status">
+                    <span class="tle-status-symbol" data-region="status" aria-live="polite"></span>
+                    <span class="tle-status-hint">{{#str}} hint, tiny_latexeditor {{/str}}</span>
+                </div>
+            </div>
         </div>
     {{/body}}
     {{$footer}}
         <button type="button" class="btn btn-secondary" data-action="cancel">{{#str}} cancel, core {{/str}}</button>
-        <button type="button" class="btn btn-primary" data-action="insert">
+        <button type="button" class="btn btn-primary" data-action="insert" {{^editing}}{{^latex}}disabled{{/latex}}{{/editing}}>
             {{#editing}}{{#str}} update, tiny_latexeditor {{/str}}{{/editing}}{{^editing}}{{#str}} insert, tiny_latexeditor {{/str}}{{/editing}}
         </button>
     {{/footer}}
